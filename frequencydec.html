@@ -1,0 +1,220 @@
+
+<html>
+<head>
+  <title>Railway Frequency Detector</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 20px;
+    }
+
+    section {
+      margin: 30px auto;
+      max-width: 600px;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px;
+      background: #2980b9;
+      color: white;
+    }
+
+    button:hover {
+      background: #3498db;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #log {
+      margin-top: 30px;
+      text-align: left;
+      padding: 15px;
+      background: #fafafa;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .safe {
+      color: green;
+    }
+
+    .danger {
+      color: red;
+    }
+
+    #phone {
+      margin: 40px auto;
+      width: 300px;
+      height: 500px;
+      border: 3px solid #333;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+                  {
+      background: #2c3e50;
+      color: white;
+      padding: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+                 {
+      flex-grow: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .notification {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 8px 0;
+      background: #f9f9f9;
+    }
+
+    .notification.alert {
+      border-left: 5px solid red;
+      background: #ffe6e6;
+    }
+
+    .notification.safe {
+      border-left: 5px solid green;
+      background: #e6ffe6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Railway Frequency Detector</h1>
+    <p>Helping trains run safely with real-time AI monitoring</p>
+  </header>
+
+  <section>
+    <h2>Live Monitoring</h2>
+    <p>Click start to keep an eye on the track frequency.</p>
+
+    <button onclick="startMonitoring()">Start Monitoring</button>
+    <button onclick="stopMonitoring()">Stop Monitoring</button>
+
+    <div id="status">System is idle...</div>
+
+    <div id="log">
+      <h3>Event Log</h3>
+      <div id="log-entries"></div>
+    </div>
+  </section>
+
+  <!-- Phone screen simulation -->
+  <section>
+    <h2>Phone Notifications</h2>
+    <div id="phone">
+      <div id="phone-header">Phone Screen</div>
+      <div id="phone-screen"></div>
+    </div>
+  </section>
+
+  <!-- Alarm Sound -->
+  <audio id="alarmSound">
+    <source src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // A train normally has a frequency in this range
+    const TRAIN_FREQUENCY_MIN = 100;
+    const TRAIN_FREQUENCY_MAX = 200;
+
+    let monitoring = null;
+
+    // Start monitoring the track
+    function startMonitoring() {
+      if (monitoring) {
+        alert("Monitoring is already running.");
+        return;
+      }
+      document.getElementById("status").innerText = "Monitoring started. Listening for track signals...";
+      monitoring = setInterval(simulateTrackReading, 3000); // check every 3 seconds
+    }
+
+    
+    function stopMonitoring() {
+      clearInterval(monitoring);
+      monitoring = null;
+      document.getElementById("status").innerText = "Monitoring stopped.";
+    }
+
+    
+    function simulateTrackReading() {
+      const fakeFrequency = Math.floor(Math.random() * (250 - 50 + 1)) + 50;
+      checkFrequency(fakeFrequency);
+    }
+
+    
+    function checkFrequency(frequency) {
+      const statusDiv = document.getElementById("status");
+      const logEntries = document.getElementById("log-entries");
+      const timeNow = new Date().toLocaleTimeString();
+
+      const entry = document.createElement("div");
+
+      if (frequency >= TRAIN_FREQUENCY_MIN && frequency <= TRAIN_FREQUENCY_MAX) {
+        
+        statusDiv.innerText = "Safe: Train frequency detected (" + frequency + " Hz)";
+        statusDiv.className = "safe";
+        entry.innerText = timeNow + " - SAFE: " + frequency + " Hz (Train detected)";
+        addPhoneNotification("Safe frequency detected: " + frequency + " Hz", "safe");
+      } else {
+        
+        statusDiv.innerText = "ALERT: Abnormal frequency detected (" + frequency + " Hz)";
+        statusDiv.className = "danger";
+        entry.innerText = timeNow + " - ALERT: " + frequency + " Hz (Possible obstacle)";
+        addPhoneNotification("ALERT: Abnormal frequency " + frequency + " Hz", "alert");
+
+        
+        document.getElementById("alarmSound").play();
+
+        // Fake phone popup (simulate SMS/push notification)
+        alert("Phone Alert: Abnormal frequency detected on the track!");
+      }
+
+      logEntries.prepend(entry);
+    }
+
+    // Show notification inside the phone simulation box
+    function addPhoneNotification(message, type) {
+      const phoneScreen = document.getElementById("phone-screen");
+      const note = document.createElement("div");
+      note.classList.add("notification", type);
+      note.innerText = new Date().toLocaleTimeString() + " - " + message;
+      phoneScreen.prepend(note);
+    }
+  </script>
+</body>
+</html>
